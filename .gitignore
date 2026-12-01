@@ -13,6 +13,9 @@
 # testing
 /coverage
 
+# local data store (seeded on first run)
+/data
+
 # next.js
 /.next/
 /out/
