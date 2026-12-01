@@ -2,7 +2,7 @@
 
 A deliberately small, full-stack document workspace built for the Ajaia assessment.
 
-Create and edit rich-text documents, import `.txt`, `.md`, `.pdf`, or `.docx` files, export to Markdown, and share documents with other users as an editor or a viewer. The app is seeded with three demo accounts so the sharing flow can be reviewed immediately.
+Create and edit rich-text documents, import `.txt`, `.md`, or `.docx` files, export to Markdown, and share documents with other users as an editor or a viewer. The app is seeded with three demo accounts so the sharing flow can be reviewed immediately.
 
 > **Live demo:** [https://ajaia-assessment-rho.vercel.app](https://ajaia-assessment-rho.vercel.app)
 >
@@ -12,7 +12,7 @@ Create and edit rich-text documents, import `.txt`, `.md`, `.pdf`, or `.docx` fi
 
 - **Documents:** create, rename inline, edit, autosave, manual save, reopen after refresh, and delete owned documents.
 - **Rich text:** bold, italic, underline, H1–H3 headings, bulleted lists, numbered lists, and undo/redo.
-- **File import:** upload a `.txt`, `.md`, `.pdf`, or `.docx` file (up to 2 MB) and turn readable text into a new editable document. Markdown formatting is preserved; PDF and Word text is extracted.
+- **File import:** upload a `.txt`, `.md`, or `.docx` file (up to 2 MB) and turn its text into a new editable document.
 - **Markdown export:** download any accessible document as a `.md` file, including its title, headings, emphasis, lists, and links.
 - **Sharing:** documents have an owner. The owner can grant another seeded user `editor` or `viewer` access, change access by re-sharing, and remove access. The dashboard separates **Owned by you** from **Shared with you** and labels each document with its access level.
 - **Persistence:** documents and shares survive refreshes and server restarts. Local and Docker runs use a JSON file at `data/store.json` (or `DATA_DIR/store.json`).
@@ -37,7 +37,7 @@ To review the sharing flow, sign in as Alex, open **Welcome to Ajaia Docs**, ope
 - TypeScript
 - Tailwind CSS v4
 - TipTap 3 for rich-text editing
-- `marked` for Markdown import, Mammoth for Word text extraction, `pdf-parse` for PDF text extraction, and `turndown` for Markdown export
+- `marked` for Markdown import, Mammoth for Word text extraction, and `turndown` for Markdown export
 - `sanitize-html` for server-side HTML sanitization
 - A JSON-file store for local and Docker use
 - Vitest for automated tests
@@ -119,12 +119,12 @@ The login flow is intentionally a demo: the session cookie stores a seeded user 
 
 ## File import
 
-Supported formats: **`.txt`, `.md`, `.pdf`, and `.docx`**, up to **2 MB**.
+Supported formats: **`.txt`, `.md`, and `.docx`**, up to **2 MB**.
 
 - `.txt` is escaped and converted into paragraphs.
 - `.md` is rendered with `marked`, then sanitized before it is stored.
-- `.pdf` text is extracted with `pdf-parse`; `.docx` text is extracted with Mammoth. Extracted content is stored as editable paragraphs; original layout and embedded media are not preserved.
-- Other formats are rejected with a clear error.
+- `.docx` text is extracted with Mammoth and converted to editable paragraphs. Original layout and embedded media are not preserved.
+- PDF and other formats are rejected with a clear error.
 
 ## Deployment
 
@@ -169,7 +169,7 @@ src/
     ...                     dashboard cards, header, buttons, icons
   lib/
     store.ts                store interface, file backend, access rules
-    import-file.ts          .txt/.md/.pdf/.docx import pipeline
+    import-file.ts          .txt/.md/.docx import pipeline
     seed.ts                 seeded users, documents, shares
     auth.ts                 session cookie -> current user
     export-markdown.ts      HTML -> Markdown export
@@ -185,7 +185,7 @@ Intentionally deprioritized:
 
 - Real-time collaboration and presence.
 - Comments, suggestions, and version history.
-- Image import. PDF and `.docx` imports extract text only.
+- PDF and image import. `.docx` import extracts text only.
 - Production authentication (OAuth, signed sessions, rate limiting).
 - A database backend for multi-instance deployments; JSON storage is for a single instance.
 - A committed browser E2E suite; the core logic has unit tests and the UI was smoke-tested in headless Chrome.

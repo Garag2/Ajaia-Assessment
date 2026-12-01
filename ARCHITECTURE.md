@@ -93,13 +93,13 @@ Server-side content is sanitized with `sanitize-html` before storage. Allowed ta
 
 Pipeline:
 
-1. Validate extension (`.txt`, `.md`, `.pdf`, `.docx`), size (≤ 2 MB), and non-empty content.
-2. Extract text from the uploaded file (PDF with `pdf-parse`, Word with Mammoth).
-3. For Markdown, convert with `marked`; for plain text and extracted PDF/Word text, escape and convert paragraphs/line breaks.
+1. Validate extension (`.txt`, `.md`, `.docx`), size (≤ 2 MB), and non-empty content.
+2. Convert Markdown with `marked`; extract text from Word files with Mammoth.
+3. Escape plain text and extracted Word text, converting paragraphs/line breaks.
 4. Create a new document owned by the current user.
 5. Sanitize the HTML in the store before persisting.
 
-PDF and `.docx` imports extract text only. Original page layout, images, and embedded media are not retained.
+Markdown imports preserve supported formatting. `.docx` imports extract text only; original page layout, images, and embedded media are not retained. PDF files are not accepted.
 
 ## Markdown export
 
@@ -130,9 +130,9 @@ Automated tests target the risky logic rather than the rendering layer:
 - persistence across fresh store instances
 - HTML sanitization
 - Markdown export conversion and safe filenames
-- Markdown/plain-text/PDF/DOCX import and unsupported types
+- Markdown/plain-text/DOCX import and unsupported types
 
-I also ran a manual API smoke test against a running server: login, list, create, patch, share, viewer 403, non-owner share 403, Markdown import and export, unsupported-file 415, unauthenticated 401, and persistence across a server restart. Lint, typecheck, and the production build all pass.
+I also ran a manual API smoke test against a running server: login, list, create, patch, share, viewer 403, non-owner share 403, TXT/Markdown/DOCX import and Markdown export, unsupported-file 415, unauthenticated 401, and persistence across a server restart. Lint, typecheck, and the production build all pass.
 
 Finally, I drove the production build in headless Chrome with an ad-hoc Puppeteer script: login, dashboard, create, rename, formatting, save, reload persistence, share dialog, viewer read-only mode, and viewer edit rejection, with no unexpected console or page errors (the intentional viewer `403` was the only console error). The script is not committed because it depends on a local Chrome install. A committed Playwright suite is the next testing layer.
 

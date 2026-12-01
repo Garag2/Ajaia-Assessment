@@ -1,3 +1,3 @@
 PASTE_WALKTHROUGH_VIDEO_URL_HERE
 
-Record a 3-5 minute walkthrough after deployment and replace the line above with the unlisted Loom or YouTube URL. Suggested outline: sign in, dashboard owned/shared, create and format a document, autosave/refresh, import a PDF, Word, or Markdown file, export it as `.md`, share as viewer, verify read-only access as the second user, then remove access. Close by noting the JSON file persistence backend and the passing test suite.
+Record a 3-5 minute walkthrough after deployment and replace the line above with the unlisted Loom or YouTube URL. Suggested outline: sign in, dashboard owned/shared, create and format a document, autosave/refresh, import a Word or text file, export it as `.md`, share as viewer, verify read-only access as the second user, then remove access. Close by noting the JSON file persistence backend and the passing test suite.

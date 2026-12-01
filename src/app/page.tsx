@@ -90,7 +90,7 @@ export default async function DashboardPage() {
             <span className="font-semibold">Demo workspace.</span> Log out and
             sign in as another seeded account to see the same documents from the
             other side. Imports support{" "}
-            <span className="font-medium">.txt, .md, .pdf, and .docx files up to 2 MB</span>.
+            <span className="font-medium">.txt, .md, and .docx files up to 2 MB</span>.
           </p>
         </div>
 
@@ -99,7 +99,7 @@ export default async function DashboardPage() {
           description="Documents you created. Share or delete them here."
           documents={owned}
           emptyTitle="No documents yet"
-          emptyBody="Create a blank document or import a .txt, .md, .pdf, or .docx file to get started."
+          emptyBody="Create a blank document or import a .txt, .md, or .docx file to get started."
         />
 
         <DocumentSection

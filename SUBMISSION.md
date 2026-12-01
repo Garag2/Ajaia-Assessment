@@ -55,7 +55,7 @@ No password is required. Pick an account on the login screen.
 | Rich-text editing | Done | Bold, italic, underline, H1–H3, bulleted/numbered lists, undo/redo. |
 | Save and reopen | Done | 900 ms autosave, manual save (button + Cmd/Ctrl+S), reopen after refresh. |
 | Rename documents | Done | Inline title editing; persists with autosave. |
-| Upload `.txt` / `.md` / `.pdf` / `.docx` | Done | Up to 2 MB; PDF and Word text extracted into editable paragraphs. |
+| Upload `.txt` / `.md` / `.docx` | Done | Up to 2 MB; Word text is extracted into editable paragraphs. |
 | Export to Markdown | Done | Stretch feature; downloads the current title and formatted content as `.md`. |
 
 | Sharing: owner | Done | Owner-only share management and deletion. |
@@ -84,7 +84,7 @@ npm run build   # successful production build
 - JSON file storage is intended for one app instance and is not suitable for concurrent writes across multiple replicas.
 - Demo authentication (unsigned cookie, no passwords, no rate limiting).
 - No real-time collaboration, comments, version history, or presence.
-- PDF and `.docx` import extracts text only; layout and embedded media are not preserved. No image import.
+- Markdown import preserves formatting; `.docx` import extracts text only. PDF import is not supported.
 - The committed suite is unit/integration level; the UI was smoke-tested in headless Chrome, but a committed Playwright suite is still a next step.
 
 ## Before submitting

@@ -42,7 +42,7 @@ const BRIEF_HTML = [
   "<h2>Scope</h2>",
   "<ol>",
   "<li>Rich-text editing with a compact toolbar.</li>",
-  "<li>File import for <code>.txt</code> and <code>.md</code>.</li>",
+  "<li>File import for <code>.txt</code> and <code>.docx</code>.</li>",
   "<li>Owner, editor, and viewer access.</li>",
   "</ol>",
   "<h2>Non-goals</h2>",

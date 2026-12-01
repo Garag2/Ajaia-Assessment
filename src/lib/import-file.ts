@@ -1,12 +1,11 @@
-import { marked } from "marked";
 import mammoth from "mammoth";
-import pdf from "pdf-parse";
+import { marked } from "marked";
 
 import { filenameToTitle, textToHtml } from "./format";
 import { StoreError } from "./store";
 
-export const SUPPORTED_IMPORT_EXTENSIONS = [".txt", ".md", ".pdf", ".docx"] as const;
-export const SUPPORTED_IMPORT_LABEL = ".txt, .md, .pdf, or .docx";
+export const SUPPORTED_IMPORT_EXTENSIONS = [".txt", ".md", ".docx"] as const;
+export const SUPPORTED_IMPORT_LABEL = ".txt, .md, or .docx";
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
 export interface ImportedDocument {
@@ -19,18 +18,18 @@ function extensionOf(filename: string): string {
   return match ? match[0] : "";
 }
 
-export function isSupportedImport(filename: string): boolean {
-  return SUPPORTED_IMPORT_EXTENSIONS.includes(
-    extensionOf(filename) as (typeof SUPPORTED_IMPORT_EXTENSIONS)[number],
-  );
-}
-
 function markdownToHtml(markdown: string): string {
   try {
     return marked.parse(markdown, { async: false }) as string;
   } catch {
     throw new StoreError("We could not read that Markdown file.");
   }
+}
+
+export function isSupportedImport(filename: string): boolean {
+  return SUPPORTED_IMPORT_EXTENSIONS.includes(
+    extensionOf(filename) as (typeof SUPPORTED_IMPORT_EXTENSIONS)[number],
+  );
 }
 
 export async function importDocumentFromFile(file: File): Promise<ImportedDocument> {
@@ -50,10 +49,7 @@ export async function importDocumentFromFile(file: File): Promise<ImportedDocume
   const extension = extensionOf(file.name);
   let contentHtml: string;
   try {
-    if (extension === ".pdf") {
-      const parsed = await pdf(Buffer.from(await file.arrayBuffer()));
-      contentHtml = textToHtml(parsed.text);
-    } else if (extension === ".docx") {
+    if (extension === ".docx") {
       const parsed = await mammoth.extractRawText({
         buffer: Buffer.from(await file.arrayBuffer()),
       });

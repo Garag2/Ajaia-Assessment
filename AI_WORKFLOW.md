@@ -25,7 +25,7 @@ These are the meaningful changes I made after reviewing the generated work:
 2. **Caching model.** The template enabled Next.js 16 Cache Components. For a small app where every page is user-specific and reads a session cookie, that adds Suspense/opt-in complexity and risks caching user data. I disabled Cache Components and used classic dynamic rendering. The tradeoff is documented in `ARCHITECTURE.md`.
 3. **Persistence choice.** I considered SQLite (`node:sqlite`) and a hosted database. I rejected both for the first local/Docker slice: native-module/bundling friction and external setup would slow review, while the brief allows a documented file store. I chose a JSON store with atomic writes and an in-process write queue, and documented the single-instance limitation rather than hiding it.
 4. **Simple persistence.** The app uses a local JSON file for the workspace. It is straightforward for local and single-instance deployments; multi-instance hosting needs a future shared database.
-5. **Import coverage.** `.txt`, `.md`, `.pdf`, and `.docx` files are accepted up to 2 MB. PDF and Word imports extract text into editable paragraphs.
+5. **Import coverage.** `.txt`, `.md`, and `.docx` files are accepted up to 2 MB. Markdown formatting is preserved. Word imports extract text into editable paragraphs.
 6. **Security review of imported content.** Markdown can contain raw HTML, and the API accepts HTML content directly. I added server-side `sanitize-html` in the store, restricted tags/attributes/schemes, forced safe `rel` attributes on links, and added a test proving scripts and `javascript:` URLs are removed.
 7. **Save-state correctness.** The editor needed careful handling when a save is in flight and another edit arrives. The final flow keeps pending patches in a ref, merges changes, saves serially, preserves failed patches for retry, and warns on unload. I reviewed this flow specifically because autosave bugs are easy to miss in a demo.
 8. **Copy and error states.** I updated import messaging to list the supported file formats and checked that import errors are visible inline rather than only in alerts.
@@ -43,7 +43,7 @@ These are the meaningful changes I made after reviewing the generated work:
   - document list, create, rename/save
   - grant viewer access; viewer edit rejected with `403`
   - non-owner share attempt rejected
-  - Markdown, PDF, and DOCX text imports and Markdown export succeed
+  - TXT, Markdown, and DOCX imports and Markdown export succeed
   - unauthenticated API request rejected with `401`
   - created data still present after a server restart
 - Manual code review of the JSON store, route handlers, and editor save flow.
