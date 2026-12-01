@@ -2,7 +2,7 @@
 
 A deliberately small, full-stack document workspace built for the Ajaia assessment.
 
-Create and edit rich-text documents, import `.txt` or `.md` files, and share documents with other users as an editor or a viewer. The app is seeded with three demo accounts so the sharing flow can be reviewed immediately.
+Create and edit rich-text documents, import `.txt`, `.md`, `.pdf`, or `.docx` files, export to Markdown, and share documents with other users as an editor or a viewer. The app is seeded with three demo accounts so the sharing flow can be reviewed immediately.
 
 > **Live demo:** add the deployed URL here after deployment.
 >
@@ -12,9 +12,10 @@ Create and edit rich-text documents, import `.txt` or `.md` files, and share doc
 
 - **Documents:** create, rename inline, edit, autosave, manual save, reopen after refresh, and delete owned documents.
 - **Rich text:** bold, italic, underline, H1–H3 headings, bulleted lists, numbered lists, and undo/redo.
-- **File import:** upload a `.txt` or `.md` file (up to 2 MB) and turn it into a new editable document. Markdown is converted to formatted HTML. `.docx` is **not** supported.
+- **File import:** upload a `.txt`, `.md`, `.pdf`, or `.docx` file (up to 2 MB) and turn readable text into a new editable document. Markdown formatting is preserved; PDF and Word text is extracted.
+- **Markdown export:** download any accessible document as a `.md` file, including its title, headings, emphasis, lists, and links.
 - **Sharing:** documents have an owner. The owner can grant another seeded user `editor` or `viewer` access, change access by re-sharing, and remove access. The dashboard separates **Owned by you** from **Shared with you** and labels each document with its access level.
-- **Persistence:** documents and shares are stored on disk and remain after a refresh or server restart.
+- **Persistence:** documents and shares survive refreshes and server restarts. Local and Docker runs use a JSON file at `data/store.json` (or `DATA_DIR/store.json`).
 - **Accounts:** a lightweight demo login with three seeded users and an HTTP-only session cookie. No password required.
 - **Quality:** server-side validation, sanitized document HTML, visible save state, inline error handling, and automated tests for persistence and access control.
 
@@ -36,9 +37,9 @@ To review the sharing flow, sign in as Alex, open **Welcome to Ajaia Docs**, ope
 - TypeScript
 - Tailwind CSS v4
 - TipTap 3 for rich-text editing
-- `marked` for Markdown import
+- `marked` for Markdown import, Mammoth for Word text extraction, `pdf-parse` for PDF text extraction, and `turndown` for Markdown export
 - `sanitize-html` for server-side HTML sanitization
-- A small JSON-file data store (no database service required)
+- A JSON-file store for local and Docker use
 - Vitest for automated tests
 
 ## Run locally
@@ -63,13 +64,15 @@ npm run dev
 
 ### Configuration
 
-The store location defaults to `./data/store.json`. Override it with `DATA_DIR`:
+Local development needs no configuration: the store location defaults to `./data/store.json`. Override it with `DATA_DIR`:
 
 ```bash
 DATA_DIR=/tmp/ajaia-docs npm run dev
 ```
 
-No other environment variables or paid services are required.
+The app uses the JSON file store in every environment. For a container, mount persistent storage and set `DATA_DIR` to its mount path.
+
+
 
 ## Scripts
 
@@ -97,17 +100,12 @@ The suite focuses on the parts most likely to break and most important to the pr
 - owner-only deletion
 - persistence across a fresh store instance
 - HTML sanitization
+- Markdown export conversion and filename generation
 - Markdown/plain-text import conversion and unsupported file rejection
 
 ## Data and persistence
 
-The app uses a deliberately simple JSON store at `data/store.json`:
-
-- Writes are atomic (write to a temp file, then rename).
-- Mutations are serialized in-process through a promise queue to avoid overlapping writes.
-- The store format is `{ users, documents, shares }`.
-
-This is appropriate for a single-instance assessment deployment. It is **not** designed for multiple app replicas or high write concurrency. See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the tradeoff and what I would change next.
+The app stores users, documents, and shares in `data/store.json` by default. Set `DATA_DIR` to choose another directory. Writes use a temporary file followed by an atomic rename, and mutations are serialized within the running process. For Docker or another host, mount a persistent volume and point `DATA_DIR` at it. This simple file store is intended for a single app instance; it is not shared across multiple replicas.
 
 ## Sharing model
 
@@ -121,19 +119,22 @@ The login flow is intentionally a demo: the session cookie stores a seeded user 
 
 ## File import
 
-Supported formats: **`.txt` and `.md`**, up to **2 MB**. These limits are stated on the dashboard and in the Share/import UI.
+Supported formats: **`.txt`, `.md`, `.pdf`, and `.docx`**, up to **2 MB**.
 
 - `.txt` is escaped and converted into paragraphs.
 - `.md` is rendered with `marked`, then sanitized before it is stored.
-- `.docx` and other formats are rejected with a clear error.
+- `.pdf` text is extracted with `pdf-parse`; `.docx` text is extracted with Mammoth. Extracted content is stored as editable paragraphs; original layout and embedded media are not preserved.
+- Other formats are rejected with a clear error.
 
 ## Deployment
 
-The app needs a **writable persistent disk** because it stores data in a JSON file. Serverless platforms without persistent storage (for example, a default Vercel deployment) will lose data on redeploy or cold start. Do not deploy this as-is to Vercel without swapping the storage layer.
+### Deployment with persistent storage
 
-### Docker (recommended)
+The JSON file store requires durable storage. Run the app on a host that provides a persistent disk or volume, and set `DATA_DIR` to its mount path. Vercel's standard serverless filesystem is ephemeral and does not provide the persistent volume this store needs.
 
-A `Dockerfile` and `docker-compose.yml` are included. The compose file mounts a named volume at `/data` and sets `DATA_DIR=/data`.
+### Docker / persistent server
+
+The JSON-file backend remains the default for local and container deployments. A `Dockerfile` and `docker-compose.yml` are included; the compose file mounts a named volume at `/data` and sets `DATA_DIR=/data`.
 
 ```bash
 docker compose up --build
@@ -149,7 +150,7 @@ To deploy on a container host with persistent volumes (Render, Railway, Fly.io, 
 4. Expose port `3000` (the standalone server respects `PORT`).
 5. After the first request, the seeded users and documents are created automatically.
 
-On a platform that requires a paid disk, the free alternative is to swap `src/lib/store.ts` for a hosted Postgres/Supabase adapter. The rest of the app talks to the store through a small set of methods, so the UI and routes do not need to change.
+The deployment and storage adapters are isolated behind the store interface, so a future normalized Postgres/Supabase store would not require changes to the routes or UI.
 
 ## Project structure
 
@@ -158,7 +159,7 @@ src/
   app/
     api/
       auth/                 login + logout route handlers
-      documents/            list/create, get/update/delete, shares, import
+      documents/            list/create, get/update/delete, shares, import, export
     documents/[id]/         editor page + not-found state
     login/                  demo account picker
     page.tsx                dashboard (owned + shared)
@@ -167,10 +168,11 @@ src/
     editor/                 TipTap editor, toolbar, share dialog
     ...                     dashboard cards, header, buttons, icons
   lib/
-    store.ts                JSON store + access-control rules
+    store.ts                store interface, file backend, access rules
+    import-file.ts          .txt/.md/.pdf/.docx import pipeline
     seed.ts                 seeded users, documents, shares
     auth.ts                 session cookie -> current user
-    import-file.ts          .txt/.md import pipeline
+    export-markdown.ts      HTML -> Markdown export
     format.ts               HTML/text/date helpers
     types.ts                shared data types
 ```
@@ -183,15 +185,15 @@ Intentionally deprioritized:
 
 - Real-time collaboration and presence.
 - Comments, suggestions, and version history.
-- `.docx`, PDF, or image import.
+- Image import. PDF and `.docx` imports extract text only.
 - Production authentication (OAuth, signed sessions, rate limiting).
-- Multi-instance persistence.
+- A database backend for multi-instance deployments; JSON storage is for a single instance.
 - A committed browser E2E suite; the core logic has unit tests and the UI was smoke-tested in headless Chrome.
 
 With another 2–4 hours I would:
 
-1. Replace the JSON store with SQLite/Postgres behind the same store interface for safe multi-instance deployment.
-2. Add a Playwright end-to-end test for the editor and sharing flow.
+1. Add a database backend if multi-instance deployment or higher concurrency is needed.
+2. Add a Playwright end-to-end test for the editor, export, and sharing flows.
 3. Add per-document share links and copy-link access.
 4. Add document search, sorting, and an explicit “last edited by” indicator.
 

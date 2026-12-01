@@ -7,9 +7,9 @@ The goal was a coherent document product slice, not a Google Docs clone. I prior
 1. A rich-text editing loop that feels finished: create → write → format → rename → autosave → reopen.
 2. A file-import path that produces a real editable document, not a decorative upload.
 3. A sharing model with clear ownership, roles, and server-enforced access.
-4. Persistence and delivery discipline that make the app easy to run and review.
+4. Persistence and delivery discipline that make the app easy to run locally and deploy on a host with persistent storage.
 
-Everything else was intentionally cut. There is no real-time collaboration, comments, version history, or `.docx` support.
+One small stretch feature was added: export any accessible document to Markdown. Everything else was intentionally cut. There is no real-time collaboration, comments, or version history.
 
 ## System shape
 
@@ -21,14 +21,14 @@ Browser (client components)
         │ fetch / form data
         ▼
 Route Handlers (server)
-  /api/auth/*, /api/documents/*, /api/documents/[id]/shares, /api/documents/import
+  /api/auth/*, /api/documents/*, /api/documents/[id]/shares,
+  /api/documents/import, /api/documents/[id]/export
         │ validated calls
         ▼
 Data layer (server)
   src/lib/store.ts — JsonStore + access-control rules
         │
-        ▼
-data/store.json — atomic writes, serialized mutations
+        └── data/store.json (atomic writes, in-process queue)
 ```
 
 Server Components render the dashboard and editor shell, reading the session cookie and the store directly. Client components handle interaction and send mutations to the route handlers. After a mutation, the dashboard is re-fetched on navigation; the editor keeps local state and autosaves.
@@ -93,30 +93,23 @@ Server-side content is sanitized with `sanitize-html` before storage. Allowed ta
 
 Pipeline:
 
-1. Validate extension (`.txt`, `.md`), size (≤ 2 MB), and non-empty content.
-2. Read the file as text.
-3. For Markdown, convert with `marked`; for plain text, escape and convert paragraphs/line breaks.
+1. Validate extension (`.txt`, `.md`, `.pdf`, `.docx`), size (≤ 2 MB), and non-empty content.
+2. Extract text from the uploaded file (PDF with `pdf-parse`, Word with Mammoth).
+3. For Markdown, convert with `marked`; for plain text and extracted PDF/Word text, escape and convert paragraphs/line breaks.
 4. Create a new document owned by the current user.
 5. Sanitize the HTML in the store before persisting.
 
-`.docx` is excluded on purpose. Supporting it would add a parser dependency and conversion edge cases that are outside the core slice. The UI and README state the supported types and limit.
+PDF and `.docx` imports extract text only. Original page layout, images, and embedded media are not retained.
+
+## Markdown export
+
+`GET /api/documents/[id]/export` checks the session and document access, converts the stored HTML with `turndown`, and returns a `text/markdown` attachment named after the document title. Any role that can read the document can export it; the route re-checks access rather than trusting the editor UI.
+
+The editor flushes any pending autosave before navigating to the export URL, so the download reflects the latest saved title and content. Headings, emphasis, lists, links, and underlines are preserved. The conversion is covered by a unit test.
 
 ## Persistence choice and tradeoff
 
-I chose a JSON-file store over SQLite/Postgres because:
-
-- It requires no service, account, native module, or paid tier.
-- It is explicitly allowed by the brief for this scope.
-- Atomic rename plus an in-process mutation queue makes it safe enough for a single instance.
-- The whole store fits in memory comfortably for a review workload.
-
-The tradeoff is real: it does not support multiple app replicas writing to the same file, and it is not a long-term production store. A serverless deployment with an ephemeral filesystem will lose data.
-
-The store is isolated behind `JsonStore` methods (`listDocumentsForUser`, `getDocumentForUser`, `updateDocument`, `shareDocument`, etc.). Replacing it with SQLite, Postgres, or Supabase would not require changes to the routes or components.
-
-## Deployment implications
-
-Because of the file store, the deployment target must provide a writable persistent disk. The included Dockerfile builds Next.js in standalone mode; `docker-compose.yml` mounts a named volume at `/data` and sets `DATA_DIR=/data`. Render/Railway/Fly.io or a VPS are suitable. A default Vercel deployment is not, unless the storage layer is replaced.
+The app uses one JSON file at `data/store.json` by default (or `DATA_DIR/store.json` when configured). Writes use an atomic rename, and an in-process promise queue serializes mutations. This keeps local development and single-instance deployments simple. The file must live on persistent storage for data to survive restarts, and the store is not suitable for multiple app replicas writing concurrently.
 
 ## Validation and error handling
 
@@ -134,11 +127,12 @@ Automated tests target the risky logic rather than the rendering layer:
 - viewer/editor enforcement
 - owner-only sharing and deletion
 - share removal revoking access
-- persistence across a fresh store instance
+- persistence across fresh store instances
 - HTML sanitization
-- Markdown/plain-text import and unsupported types
+- Markdown export conversion and safe filenames
+- Markdown/plain-text/PDF/DOCX import and unsupported types
 
-I also ran a manual API smoke test against a running server: login, list, create, patch, share, viewer 403, non-owner share 403, Markdown import, unsupported-file 415, unauthenticated 401, and persistence across a server restart. Lint, typecheck, and the production build all pass.
+I also ran a manual API smoke test against a running server: login, list, create, patch, share, viewer 403, non-owner share 403, Markdown import and export, unsupported-file 415, unauthenticated 401, and persistence across a server restart. Lint, typecheck, and the production build all pass.
 
 Finally, I drove the production build in headless Chrome with an ad-hoc Puppeteer script: login, dashboard, create, rename, formatting, save, reload persistence, share dialog, viewer read-only mode, and viewer edit rejection, with no unexpected console or page errors (the intentional viewer `403` was the only console error). The script is not committed because it depends on a local Chrome install. A committed Playwright suite is the next testing layer.
 

@@ -35,7 +35,7 @@ export function ImportFileButton() {
       <input
         ref={inputRef}
         type="file"
-        accept=".txt,.md,text/plain,text/markdown"
+        accept=".txt,.md,.pdf,.docx,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         className="hidden"
         onChange={(event) => {
           const file = event.target.files?.[0];
@@ -49,7 +49,7 @@ export function ImportFileButton() {
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={busy}
-        title="Import a .txt or .md file (max 2 MB)"
+        title="Import a .txt, .md, .pdf, or .docx file (max 2 MB)"
         className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60"
       >
         <UploadIcon className="h-4 w-4" />

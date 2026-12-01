@@ -28,7 +28,7 @@ describe("file import", () => {
   });
 
   it("rejects unsupported file types", async () => {
-    const file = new File(["binary"], "report.docx");
+    const file = new File(["binary"], "report.xlsx");
 
     await expect(importDocumentFromFile(file)).rejects.toMatchObject({
       status: 415,

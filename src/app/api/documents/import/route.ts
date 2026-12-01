@@ -21,7 +21,7 @@ export async function POST(request: Request) {
 
     const file = form.get("file");
     if (!(file instanceof File)) {
-      throw new StoreError("Choose a .txt or .md file to import.");
+      throw new StoreError("Choose a .txt, .md, .pdf, or .docx file to import.");
     }
 
     const imported = await importDocumentFromFile(file);

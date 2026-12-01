@@ -90,7 +90,7 @@ export default async function DashboardPage() {
             <span className="font-semibold">Demo workspace.</span> Log out and
             sign in as another seeded account to see the same documents from the
             other side. Imports support{" "}
-            <span className="font-medium">.txt and .md files up to 2 MB</span>.
+            <span className="font-medium">.txt, .md, .pdf, and .docx files up to 2 MB</span>.
           </p>
         </div>
 
@@ -99,7 +99,7 @@ export default async function DashboardPage() {
           description="Documents you created. Share or delete them here."
           documents={owned}
           emptyTitle="No documents yet"
-          emptyBody="Create a blank document or import a .txt or .md file to get started."
+          emptyBody="Create a blank document or import a .txt, .md, .pdf, or .docx file to get started."
         />
 
         <DocumentSection
@@ -114,7 +114,10 @@ export default async function DashboardPage() {
       <footer className="border-t border-slate-200 bg-white/60">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-5 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <span>Ajaia Docs · assessment build</span>
-          <span>Persistence: local JSON store · Auth: seeded demo accounts</span>
+          <span>
+            Persistence: local JSON file · Auth: seeded
+            demo accounts
+          </span>
         </div>
       </footer>
     </div>

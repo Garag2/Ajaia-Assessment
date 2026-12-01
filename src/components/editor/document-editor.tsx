@@ -5,8 +5,16 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { MouseEvent } from "react";
 
-import { BackIcon, CheckIcon, ShareIcon, SpinnerIcon, UsersIcon } from "@/components/icons";
+import {
+  BackIcon,
+  CheckIcon,
+  DownloadIcon,
+  ShareIcon,
+  SpinnerIcon,
+  UsersIcon,
+} from "@/components/icons";
 import { RoleBadge } from "@/components/role-badge";
 import { apiFetch } from "@/lib/client";
 import type { Collaborator, DocumentDetail } from "@/lib/types";
@@ -251,6 +259,20 @@ export function DocumentEditor({ detail }: { detail: DocumentDetail }) {
     markDirty({ title: value });
   }
 
+  async function exportMarkdown(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    if (canEdit) {
+      await flushRef.current();
+    }
+    const link = window.document.createElement("a");
+    link.href = `/api/documents/${documentId}/export`;
+    link.download = "";
+    link.rel = "noopener";
+    window.document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
   const sharedCount = collaborators.filter((person) => !person.isOwner).length;
 
   return (
@@ -280,6 +302,15 @@ export function DocumentEditor({ detail }: { detail: DocumentDetail }) {
                 Save
               </button>
             ) : null}
+            <a
+              href={`/api/documents/${documentId}/export`}
+              onClick={exportMarkdown}
+              title="Download as Markdown"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+            >
+              <DownloadIcon className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Export .md</span>
+            </a>
             {access === "owner" ? (
               <button
                 type="button"

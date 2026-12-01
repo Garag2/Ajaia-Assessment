@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   // avoids wrapping every authenticated page in a Suspense boundary.
   cacheComponents: false,
   partialPrefetching: false,
-  output: "standalone",
+  output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
   turbopack: {
     rules: {
       "*.css": {

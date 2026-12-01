@@ -92,9 +92,22 @@ function clone<T>(value: T): T {
   return structuredClone(value);
 }
 
+export function parseStoredData(raw: string): DbData {
+  const parsed = JSON.parse(raw) as DbData;
+  if (
+    !parsed ||
+    !Array.isArray(parsed.users) ||
+    !Array.isArray(parsed.documents) ||
+    !Array.isArray(parsed.shares)
+  ) {
+    throw new StoreError("The data store is malformed.", 500);
+  }
+  return parsed;
+}
+
 export class JsonStore {
-  private data: DbData = { version: 1, users: [], documents: [], shares: [] };
-  private ready = false;
+  protected data: DbData = { version: 1, users: [], documents: [], shares: [] };
+  protected ready = false;
   private queue: Promise<unknown> = Promise.resolve();
 
   constructor(private readonly filePath: string) {}
@@ -108,16 +121,7 @@ export class JsonStore {
 
     try {
       const raw = await fs.readFile(this.filePath, "utf8");
-      const parsed = JSON.parse(raw) as DbData;
-      if (
-        !parsed ||
-        !Array.isArray(parsed.users) ||
-        !Array.isArray(parsed.documents) ||
-        !Array.isArray(parsed.shares)
-      ) {
-        throw new StoreError("The data store is malformed.", 500);
-      }
-      this.data = parsed;
+      this.data = parseStoredData(raw);
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
       if (code === "ENOENT") {
@@ -143,7 +147,7 @@ export class JsonStore {
     }
   }
 
-  private async write(): Promise<void> {
+  protected async write(): Promise<void> {
     const tempPath = `${this.filePath}.${process.pid}.${randomUUID()}.tmp`;
     const payload = JSON.stringify(this.data, null, 2);
     await fs.writeFile(tempPath, payload, "utf8");
@@ -494,8 +498,7 @@ type StoreGlobal = typeof globalThis & {
 export function getStore(): Promise<JsonStore> {
   const globalStore = globalThis as StoreGlobal;
   if (!globalStore.__ajaiaStorePromise) {
-    const store = new JsonStore(DEFAULT_STORE_PATH);
-    globalStore.__ajaiaStorePromise = store.init().catch((error) => {
+    globalStore.__ajaiaStorePromise = new JsonStore(DEFAULT_STORE_PATH).init().catch((error) => {
       globalStore.__ajaiaStorePromise = undefined;
       throw error;
     });
