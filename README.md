@@ -15,7 +15,7 @@ Create and edit rich-text documents, import `.txt`, `.md`, or `.docx` files, exp
 - **File import:** upload a `.txt`, `.md`, or `.docx` file (up to 2 MB) and turn its text into a new editable document.
 - **Markdown export:** download any accessible document as a `.md` file, including its title, headings, emphasis, lists, and links.
 - **Sharing:** documents have an owner. The owner can grant another seeded user `editor` or `viewer` access, change access by re-sharing, and remove access. The dashboard separates **Owned by you** from **Shared with you** and labels each document with its access level.
-- **Persistence:** documents and shares survive refreshes and server restarts. Local and Docker runs use a JSON file at `data/store.json` (or `DATA_DIR/store.json`).
+- **Persistence:** local and Docker runs use a JSON file; Vercel uses shared Postgres so data is visible across serverless instances.
 - **Accounts:** a lightweight demo login with three seeded users and an HTTP-only session cookie. No password required.
 - **Quality:** server-side validation, sanitized document HTML, visible save state, inline error handling, and automated tests for persistence and access control.
 
@@ -39,7 +39,7 @@ To review the sharing flow, sign in as Alex, open **Welcome to Ajaia Docs**, ope
 - TipTap 3 for rich-text editing
 - `marked` for Markdown import, Mammoth for Word text extraction, and `turndown` for Markdown export
 - `sanitize-html` for server-side HTML sanitization
-- A JSON-file store for local and Docker use
+- A JSON-file store for local and Docker use, with Neon/Postgres shared tables on Vercel (`@neondatabase/serverless`)
 - Vitest for automated tests
 
 ## Run locally
@@ -64,13 +64,13 @@ npm run dev
 
 ### Configuration
 
-Local development needs no configuration: the store location defaults to `./data/store.json`. Vercel defaults to `/tmp/ajaia-docs/store.json`; set `DATA_DIR` to override either default:
+Local development needs no configuration: the store location defaults to `./data/store.json`. Set `DATA_DIR` to change the local or Docker JSON store path:
 
 ```bash
 DATA_DIR=/tmp/ajaia-docs npm run dev
 ```
 
-The app uses the JSON file store in every environment. For a container, mount persistent storage and set `DATA_DIR` to its mount path.
+On Vercel, connect Neon Postgres and make sure `DATABASE_URL` is set in the deployment environment. The app creates the `ajaia_users`, `ajaia_documents`, and `ajaia_shares` tables and seeds demo data on first request. To use the same Neon database locally, put `DATABASE_URL=...` in `.env.local`; `.env*` is already ignored by Git. Without it, local and Docker continue using JSON. For Docker, mount persistent storage and set `DATA_DIR` to its mount path.
 
 
 
@@ -98,14 +98,14 @@ The suite focuses on the parts most likely to break and most important to the pr
 - non-owner share attempts
 - share removal revoking access
 - owner-only deletion
-- persistence across a fresh store instance
+- JSON persistence across a fresh store instance
 - HTML sanitization
 - Markdown export conversion and filename generation
 - Markdown/plain-text import conversion and unsupported file rejection
 
 ## Data and persistence
 
-The app stores users, documents, and shares in `data/store.json` by default. Set `DATA_DIR` to choose another directory. Writes use a temporary file followed by an atomic rename, and mutations are serialized within the running process. For Docker or another host, mount a persistent volume and point `DATA_DIR` at it. This simple file store is intended for a single app instance; it is not shared across multiple replicas.
+Local and Docker use `data/store.json` by default (override with `DATA_DIR`). Writes use a temporary file and atomic rename; mutations are serialized in-process. Vercel uses Neon/Postgres when `DATABASE_URL` is present. Users, documents, and shares are stored in separate tables. Reads reload current rows from Postgres; mutations rewrite the small workspace inside a transaction guarded by an advisory lock so separate functions see document edits, imports, and sharing changes. The automated suite covers the local JSON adapter; a live Postgres check needs a configured `DATABASE_URL`.
 
 ## Sharing model
 
@@ -130,7 +130,7 @@ Supported formats: **`.txt`, `.md`, and `.docx`**, up to **2 MB**.
 
 ### Deployment with persistent storage
 
-The JSON file store requires durable storage. Run the app on a host that provides a persistent disk or volume, and set `DATA_DIR` to its mount path. On Vercel, the app uses `/tmp/ajaia-docs/store.json` so routes can write to a writable directory. Vercel's `/tmp` storage is ephemeral and isolated to an instance, so data may reset and is not shared reliably across serverless instances.
+Vercel uses shared Postgres for serverless functions. In the Vercel project, install Neon Postgres from the Marketplace, connect it to the project, and ensure `DATABASE_URL` is available in Production. The app creates the `ajaia_users`, `ajaia_documents`, and `ajaia_shares` tables and seeds demo data automatically. Redeploy after connecting the database. For local Neon use, add `DATABASE_URL` to `.env.local`; Git already ignores `.env.local`. Local and Docker can also continue using JSON file storage.
 
 ### Docker / persistent server
 
@@ -150,7 +150,7 @@ To deploy on a container host with persistent volumes (Render, Railway, Fly.io, 
 4. Expose port `3000` (the standalone server respects `PORT`).
 5. After the first request, the seeded users and documents are created automatically.
 
-The deployment and storage adapters are isolated behind the store interface, so a future normalized Postgres/Supabase store would not require changes to the routes or UI.
+The routes and UI use the same store interface for JSON and Postgres backends.
 
 ## Project structure
 
@@ -168,7 +168,10 @@ src/
     editor/                 TipTap editor, toolbar, share dialog
     ...                     dashboard cards, header, buttons, icons
   lib/
-    store.ts                store interface, file backend, access rules
+    store.ts                JSON store, backend selection, access rules
+    db.ts                   Neon connection
+    init-db.ts              create user/document/share tables and seed demo data
+    postgres-store.ts       shared Postgres backend
     import-file.ts          .txt/.md/.docx import pipeline
     seed.ts                 seeded users, documents, shares
     auth.ts                 session cookie -> current user
@@ -187,12 +190,12 @@ Intentionally deprioritized:
 - Comments, suggestions, and version history.
 - PDF and image import. `.docx` import extracts text only.
 - Production authentication (OAuth, signed sessions, rate limiting).
-- A database backend for multi-instance deployments; JSON storage is for a single instance.
+- The shared Postgres backend uses separate users, documents, and shares tables. The JSON file remains available for local single-instance use.
 - A committed browser E2E suite; the core logic has unit tests and the UI was smoke-tested in headless Chrome.
 
 With another 2–4 hours I would:
 
-1. Add a database backend if multi-instance deployment or higher concurrency is needed.
+1. Normalize workspace data into relational tables if the app grows beyond assessment scale.
 2. Add a Playwright end-to-end test for the editor, export, and sharing flows.
 3. Add per-document share links and copy-link access.
 4. Add document search, sorting, and an explicit “last edited by” indicator.
@@ -202,4 +205,4 @@ With another 2–4 hours I would:
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — architecture note and tradeoffs
 - [`AI_WORKFLOW.md`](./AI_WORKFLOW.md) — AI tools, where they helped, what I changed, and how I verified
 - [`SUBMISSION.md`](./SUBMISSION.md) — checklist of deliverables, credentials, and feature status
-- [`VIDEO_URL.txt`](./VIDEO_URL.txt) — place the walkthrough video URL here
+- [`VIDEO_URL.txt`](./VIDEO_URL.txt) — walkthrough video link

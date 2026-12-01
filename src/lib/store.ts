@@ -486,16 +486,29 @@ export class JsonStore {
   }
 }
 
-const DEFAULT_DATA_DIR =
-  process.env.DATA_DIR ??
-  (process.env.VERCEL ? path.join("/tmp", "ajaia-docs") : path.join(process.cwd(), "data"));
+const DEFAULT_DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), "data");
 const DEFAULT_STORE_PATH = path.join(DEFAULT_DATA_DIR, "store.json");
 
 type StoreGlobal = typeof globalThis & {
   __ajaiaStorePromise?: Promise<JsonStore>;
 };
 
-export function getStore(): Promise<JsonStore> {
+export async function getStore(): Promise<JsonStore> {
+  const connectionString =
+    process.env.DATABASE_URL ??
+    process.env.POSTGRES_URL ??
+    process.env.POSTGRES_PRISMA_URL;
+  if (connectionString) {
+    const { PostgresStore } = await import("./postgres-store");
+    return new PostgresStore().init();
+  }
+  if (process.env.VERCEL) {
+    throw new StoreError(
+      "Shared Postgres storage is required on Vercel. Connect a Postgres database and set DATABASE_URL, then redeploy.",
+      500,
+    );
+  }
+
   const globalStore = globalThis as StoreGlobal;
   if (!globalStore.__ajaiaStorePromise) {
     globalStore.__ajaiaStorePromise = new JsonStore(DEFAULT_STORE_PATH).init().catch((error) => {

@@ -1,3 +1,3 @@
-PASTE_WALKTHROUGH_VIDEO_URL_HERE
+https://www.loom.com/share/c54974262976494684c3560f72680fd0
 
-Record a 3-5 minute walkthrough after deployment and replace the line above with the unlisted Loom or YouTube URL. Suggested outline: sign in, dashboard owned/shared, create and format a document, autosave/refresh, import a Word or text file, export it as `.md`, share as viewer, verify read-only access as the second user, then remove access. Close by noting the JSON file persistence backend and the passing test suite.
+The walkthrough video is available at the Loom link above. Suggested outline: sign in, dashboard owned/shared, create and format a document, autosave/refresh, import a Word or text file, export it as `.md`, share as viewer, verify read-only access as the second user, then remove access. Close by noting the JSON file locally and Postgres on Vercel and the passing test suite.

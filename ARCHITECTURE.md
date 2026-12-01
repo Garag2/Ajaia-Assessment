@@ -26,9 +26,10 @@ Route Handlers (server)
         │ validated calls
         ▼
 Data layer (server)
-  src/lib/store.ts — JsonStore + access-control rules
+  src/lib/store.ts — JSON/Postgres store selection + access-control rules
         │
-        └── data/store.json (atomic writes, in-process queue)
+        ├── local/Docker ──▶ data/store.json (atomic writes, in-process queue)
+        └── Vercel ────────▶ Postgres users/documents/shares tables (transaction + advisory lock)
 ```
 
 Server Components render the dashboard and editor shell, reading the session cookie and the store directly. Client components handle interaction and send mutations to the route handlers. After a mutation, the dashboard is re-fetched on navigation; the editor keeps local state and autosaves.
@@ -109,7 +110,7 @@ The editor flushes any pending autosave before navigating to the export URL, so 
 
 ## Persistence choice and tradeoff
 
-The app uses one JSON file at `data/store.json` by default (or `DATA_DIR/store.json` when configured). Writes use an atomic rename, and an in-process promise queue serializes mutations. This keeps local development and single-instance deployments simple. The file must live on persistent storage for data to survive restarts. On Vercel the default path is `/tmp/ajaia-docs/store.json` to avoid writes to the read-only app directory, but this temporary storage is isolated per instance and is not reliable shared persistence.
+Local and Docker use one JSON file at `data/store.json` by default (or `DATA_DIR/store.json` when configured). Atomic rename and an in-process queue serialize writes for a single instance. Vercel uses shared Postgres when `DATABASE_URL` is configured. `init-db.ts` creates separate `ajaia_users`, `ajaia_documents`, and `ajaia_shares` tables and inserts demo seed data when the tables are empty. Reads reload current rows; each mutation takes a Postgres advisory transaction lock, reloads the tables, applies existing access and validation methods, then writes the resulting rows in the same transaction. Create, edit, import, and share operations therefore work across separate serverless functions.
 
 ## Validation and error handling
 

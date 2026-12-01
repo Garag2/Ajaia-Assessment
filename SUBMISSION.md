@@ -10,7 +10,7 @@
 | AI workflow note | [`AI_WORKFLOW.md`](./AI_WORKFLOW.md) | Ready |
 | Automated tests | `src/lib/store.test.ts`, `src/lib/import-file.test.ts`, `src/lib/export-markdown.test.ts` | Ready |
 | Live product URL | See URL below | Provided; runtime verification pending |
-| Walkthrough video URL | [`VIDEO_URL.txt`](./VIDEO_URL.txt) | To do |
+| Walkthrough video URL | [`VIDEO_URL.txt`](./VIDEO_URL.txt) | Ready |
 | Deployment setup | `.env.example`, `Dockerfile`, `docker-compose.yml` | Ready |
 
 ## Live product URL
@@ -19,7 +19,7 @@
 https://ajaia-assessment-rho.vercel.app
 ```
 
-The deployed Vercel app writes its JSON store to `/tmp/ajaia-docs/store.json`, which is writable but ephemeral and isolated per instance. For durable data, run on a host with persistent disk/volume storage and set `DATA_DIR` (Docker mounts `/data`).
+Vercel uses shared Postgres when `DATABASE_URL` is configured. Connect Neon to the Vercel project and redeploy. The app creates the users, documents, and shares tables and seeds demo data automatically. Local/Docker uses JSON storage; Docker mounts `/data`.
 
 ## Walkthrough video URL
 
@@ -62,12 +62,12 @@ No password is required. Pick an account on the login screen.
 | Sharing: editor | Done | Can read and edit; cannot share or delete. |
 | Sharing: viewer | Done | Read-only; edit attempts rejected by the server. |
 | Seeded accounts / mocked auth | Done | Three accounts, HTTP-only session cookie, no password. |
-| Persistence | Done | Local JSON file; survives refresh and restart when stored on persistent disk. Single-instance use. |
+| Persistence | Implemented | JSON locally/Docker; shared Postgres users/documents/shares tables on Vercel when configured. |
 | Change sharing | Done | Re-share updates the role; the dialog can remove access. |
 | Validation and error handling | Done | Server-side validation, structured API errors, inline UI errors. |
 | Automated tests | Done | Access control, JSON persistence, sanitization, import, and export. |
-| Live deployment | Partial | Vercel URL is provided, but the deployed login could not be verified from this environment. Latest source uses `/tmp` on Vercel and must be deployed; that storage is ephemeral and instance-local. |
-| Walkthrough video | Pending | Record after deployment and paste URL into `VIDEO_URL.txt`. |
+| Live deployment | Pending setup | Vercel URL is listed. Connect Neon Postgres with `DATABASE_URL`, redeploy, then verify create/edit/import/share across accounts. |
+| Walkthrough video | Done | Loom walkthrough link is in `VIDEO_URL.txt`. |
 
 ## Verification performed
 
@@ -81,7 +81,7 @@ npm run build   # successful production build
 
 ## Known limitations
 
-- JSON file storage is intended for one app instance and is not suitable for concurrent writes across multiple replicas.
+- Local JSON file storage is intended for one app instance; Vercel uses the shared Postgres backend.
 - Demo authentication (unsigned cookie, no passwords, no rate limiting).
 - No real-time collaboration, comments, version history, or presence.
 - Markdown import preserves formatting; `.docx` import extracts text only. PDF import is not supported.
@@ -89,9 +89,9 @@ npm run build   # successful production build
 
 ## Before submitting
 
-- [ ] Deploy the latest source and verify sign-in. For reliable durable data, use a host with persistent storage and configure `DATA_DIR`.
+- [ ] Connect Neon Postgres to Vercel, ensure `DATABASE_URL` is configured, redeploy, and verify document creation, refresh persistence, import, and cross-account sharing.
 - [x] Put the live URL in this file and in the README.
-- [ ] Record a 3–5 minute walkthrough (outline below) and put the URL in `VIDEO_URL.txt`.
+- [x] Record the walkthrough and add its Loom URL to `VIDEO_URL.txt`.
 - [ ] Optionally take a dashboard screenshot and an editor screenshot for the submission form.
 - [ ] Reset `data/` before packaging if a clean first-run demo is preferred.
 
@@ -105,4 +105,4 @@ npm run build   # successful production build
 6. **Export:** click **Export .md** and show the downloaded Markdown file.
 7. **Share:** grant Sam viewer access, then switch to Sam and show the read-only editor.
 8. **Manage access:** return to Alex, change or remove access, show the effect.
-9. **Close:** mention local JSON file persistence and the tests (`npm test`).
+9. **Close:**
