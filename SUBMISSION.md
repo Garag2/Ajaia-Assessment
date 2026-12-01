@@ -9,7 +9,7 @@
 | Architecture note | [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Ready |
 | AI workflow note | [`AI_WORKFLOW.md`](./AI_WORKFLOW.md) | Ready |
 | Automated tests | `src/lib/store.test.ts`, `src/lib/import-file.test.ts`, `src/lib/export-markdown.test.ts` | Ready |
-| Live product URL | **add below after deployment** | To do |
+| Live product URL | See URL below | Provided; runtime verification pending |
 | Walkthrough video URL | [`VIDEO_URL.txt`](./VIDEO_URL.txt) | To do |
 | Deployment setup | `.env.example`, `Dockerfile`, `docker-compose.yml` | Ready |
 
@@ -66,13 +66,13 @@ No password is required. Pick an account on the login screen.
 | Change sharing | Done | Re-share updates the role; the dialog can remove access. |
 | Validation and error handling | Done | Server-side validation, structured API errors, inline UI errors. |
 | Automated tests | Done | Access control, JSON persistence, sanitization, import, and export. |
-| Live deployment | Pending | Requires a host with persistent disk or volume storage. |
+| Live deployment | Partial | Vercel URL is provided, but the deployed login could not be verified from this environment. Latest source uses `/tmp` on Vercel and must be deployed; that storage is ephemeral and instance-local. |
 | Walkthrough video | Pending | Record after deployment and paste URL into `VIDEO_URL.txt`. |
 
 ## Verification performed
 
 ```bash
-npm test        # 19 tests passing
+npm test        # 16 tests passing
 npm run lint    # clean
 npm run typecheck
 npm run build   # successful production build
@@ -89,8 +89,8 @@ npm run build   # successful production build
 
 ## Before submitting
 
-- [ ] For durable data, deploy to a host with persistent storage and configure `DATA_DIR`.
-- [ ] Put the live URL in this file and in the README.
+- [ ] Deploy the latest source and verify sign-in. For reliable durable data, use a host with persistent storage and configure `DATA_DIR`.
+- [x] Put the live URL in this file and in the README.
 - [ ] Record a 3–5 minute walkthrough (outline below) and put the URL in `VIDEO_URL.txt`.
 - [ ] Optionally take a dashboard screenshot and an editor screenshot for the submission form.
 - [ ] Reset `data/` before packaging if a clean first-run demo is preferred.
