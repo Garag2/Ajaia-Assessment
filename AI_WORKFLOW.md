@@ -29,7 +29,7 @@ These are the meaningful changes I made after reviewing the generated work:
 7. **Save-state correctness.** The editor needed careful handling when a save is in flight and another edit arrives. The final flow keeps pending patches in a ref, merges changes, saves serially, preserves failed patches for retry, and warns on unload. I reviewed this flow specifically because autosave bugs are easy to miss in a demo.
 8. **Copy and error states.** I updated import messaging to list the supported file formats and checked that import errors are visible inline rather than only in alerts.
 9. **Stretch feature choice.** I chose Markdown export over comments, suggestions, or version history. It is genuinely useful, builds on the existing HTML sanitization and import pipeline, and can be delivered with a clear access check and a small dependency (`turndown`). The route re-checks document access and the editor flushes pending autosave before downloading.
-10. **Deployment behavior.** Vercel needs shared storage; local and Docker use the JSON file store. The Vercel Postgres connection must be configured with `DATABASE_URL`.
+10. **Deployment behavior.** Vercel needs shared storage; local and Docker use the JSON file store. The Vercel project is connected to Neon, and the app accepts the Neon integration's `AJA_ASSES_`-prefixed Postgres URL variables as well as standard URL names. Production login was verified after this variable detection fix.
 
 ## How I verified the work
 
@@ -50,7 +50,7 @@ These are the meaningful changes I made after reviewing the generated work:
 
 The local JSON store is covered by persistence tests using temporary files. The Postgres adapter requires a configured database for a live integration check.
 
-The committed automated tests are unit/integration tests, not a browser E2E suite. A committed Playwright test is the most obvious next testing step. The live deployment still requires its Postgres connection and a verified redeploy. The walkthrough video is linked in `VIDEO_URL.txt`.
+The committed automated tests are unit/integration tests, not a browser E2E suite. A committed Playwright test is the most obvious next testing step. Neon is connected on Vercel and production login has been verified; a full live UI check of create, edit, import, and cross-account sharing remains useful before submission. The walkthrough video is linked in `VIDEO_URL.txt`.
 
 ## Working style
 

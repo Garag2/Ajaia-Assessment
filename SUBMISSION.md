@@ -9,7 +9,7 @@
 | Architecture note | [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Ready |
 | AI workflow note | [`AI_WORKFLOW.md`](./AI_WORKFLOW.md) | Ready |
 | Automated tests | `src/lib/store.test.ts`, `src/lib/import-file.test.ts`, `src/lib/export-markdown.test.ts` | Ready |
-| Live product URL | See URL below | Provided; runtime verification pending |
+| Live product URL | See URL below | Provided; production login returned HTTP 200 after the Neon variable detection fix |
 | Walkthrough video URL | [`VIDEO_URL.txt`](./VIDEO_URL.txt) | Ready |
 | Deployment setup | `.env.example`, `Dockerfile`, `docker-compose.yml` | Ready |
 
@@ -19,7 +19,7 @@
 https://ajaia-assessment-rho.vercel.app
 ```
 
-Vercel uses shared Postgres when the Neon connection URL is configured. Connect Neon to the Vercel project and redeploy. The app creates the users, documents, and shares tables and seeds demo data automatically. Local/Docker uses JSON storage; Docker mounts `/data`.
+Vercel uses shared Neon Postgres. The Neon integration is connected to the Vercel project, and the app recognizes its `AJA_ASSES_`-prefixed connection URL variables. The app creates the users, documents, and shares tables and seeds demo data automatically. Local/Docker uses JSON storage at `data/store.json` or `DATA_DIR/store.json`; Docker mounts `/data`.
 
 ## Walkthrough video URL
 
@@ -66,7 +66,7 @@ No password is required. Pick an account on the login screen.
 | Change sharing | Done | Re-share updates the role; the dialog can remove access. |
 | Validation and error handling | Done | Server-side validation, structured API errors, inline UI errors. |
 | Automated tests | Done | Access control, JSON persistence, sanitization, import, and export. |
-| Live deployment | Pending setup | Vercel URL is listed. Connect Neon Postgres, ensure the URL is available to Production, and redeploy, then verify create/edit/import/share across accounts. |
+| Live deployment | Deployed | Neon is connected and production login was verified (HTTP 200). Create/edit/import/share persistence should be checked in the live UI before submission. |
 | Walkthrough video | Done | Loom walkthrough link is in `VIDEO_URL.txt`. |
 
 ## Verification performed
@@ -89,7 +89,8 @@ npm run build   # successful production build
 
 ## Before submitting
 
-- [ ] Connect Neon Postgres to Vercel, ensure `DATABASE_URL` is configured, redeploy, and verify document creation, refresh persistence, import, and cross-account sharing.
+- [x] Connect Neon Postgres to Vercel and redeploy; production login returns HTTP 200.
+- [ ] Verify document creation, refresh persistence, import, and cross-account sharing in the live UI.
 - [x] Put the live URL in this file and in the README.
 - [x] Record the walkthrough and add its Loom URL to `VIDEO_URL.txt`.
 - [ ] Optionally take a dashboard screenshot and an editor screenshot for the submission form.
