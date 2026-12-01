@@ -16,10 +16,10 @@
 ## Live product URL
 
 ```text
-ADD_DEPLOYED_URL_HERE
+https://ajaia-assessment-rho.vercel.app
 ```
 
-Use a host with persistent disk or volume storage. The app writes to `data/store.json` (or `DATA_DIR/store.json`); Docker mounts a persistent `/data` volume. See the deployment section in the README.
+The deployed Vercel app writes its JSON store to `/tmp/ajaia-docs/store.json`, which is writable but ephemeral and isolated per instance. For durable data, run on a host with persistent disk/volume storage and set `DATA_DIR` (Docker mounts `/data`).
 
 ## Walkthrough video URL
 
@@ -89,7 +89,7 @@ npm run build   # successful production build
 
 ## Before submitting
 
-- [ ] Deploy to a host with persistent storage and configure `DATA_DIR` if needed.
+- [ ] For durable data, deploy to a host with persistent storage and configure `DATA_DIR`.
 - [ ] Put the live URL in this file and in the README.
 - [ ] Record a 3–5 minute walkthrough (outline below) and put the URL in `VIDEO_URL.txt`.
 - [ ] Optionally take a dashboard screenshot and an editor screenshot for the submission form.

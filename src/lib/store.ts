@@ -486,10 +486,10 @@ export class JsonStore {
   }
 }
 
-const DEFAULT_STORE_PATH = path.join(
-  process.env.DATA_DIR ?? path.join(process.cwd(), "data"),
-  "store.json",
-);
+const DEFAULT_DATA_DIR =
+  process.env.DATA_DIR ??
+  (process.env.VERCEL ? path.join("/tmp", "ajaia-docs") : path.join(process.cwd(), "data"));
+const DEFAULT_STORE_PATH = path.join(DEFAULT_DATA_DIR, "store.json");
 
 type StoreGlobal = typeof globalThis & {
   __ajaiaStorePromise?: Promise<JsonStore>;

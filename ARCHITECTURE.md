@@ -109,7 +109,7 @@ The editor flushes any pending autosave before navigating to the export URL, so 
 
 ## Persistence choice and tradeoff
 
-The app uses one JSON file at `data/store.json` by default (or `DATA_DIR/store.json` when configured). Writes use an atomic rename, and an in-process promise queue serializes mutations. This keeps local development and single-instance deployments simple. The file must live on persistent storage for data to survive restarts, and the store is not suitable for multiple app replicas writing concurrently.
+The app uses one JSON file at `data/store.json` by default (or `DATA_DIR/store.json` when configured). Writes use an atomic rename, and an in-process promise queue serializes mutations. This keeps local development and single-instance deployments simple. The file must live on persistent storage for data to survive restarts. On Vercel the default path is `/tmp/ajaia-docs/store.json` to avoid writes to the read-only app directory, but this temporary storage is isolated per instance and is not reliable shared persistence.
 
 ## Validation and error handling
 

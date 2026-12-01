@@ -4,7 +4,7 @@ A deliberately small, full-stack document workspace built for the Ajaia assessme
 
 Create and edit rich-text documents, import `.txt`, `.md`, `.pdf`, or `.docx` files, export to Markdown, and share documents with other users as an editor or a viewer. The app is seeded with three demo accounts so the sharing flow can be reviewed immediately.
 
-> **Live demo:** add the deployed URL here after deployment.
+> **Live demo:** [https://ajaia-assessment-rho.vercel.app](https://ajaia-assessment-rho.vercel.app)
 >
 > **Walkthrough video:** see [`VIDEO_URL.txt`](./VIDEO_URL.txt).
 
@@ -64,7 +64,7 @@ npm run dev
 
 ### Configuration
 
-Local development needs no configuration: the store location defaults to `./data/store.json`. Override it with `DATA_DIR`:
+Local development needs no configuration: the store location defaults to `./data/store.json`. Vercel defaults to `/tmp/ajaia-docs/store.json`; set `DATA_DIR` to override either default:
 
 ```bash
 DATA_DIR=/tmp/ajaia-docs npm run dev
@@ -130,7 +130,7 @@ Supported formats: **`.txt`, `.md`, `.pdf`, and `.docx`**, up to **2 MB**.
 
 ### Deployment with persistent storage
 
-The JSON file store requires durable storage. Run the app on a host that provides a persistent disk or volume, and set `DATA_DIR` to its mount path. Vercel's standard serverless filesystem is ephemeral and does not provide the persistent volume this store needs.
+The JSON file store requires durable storage. Run the app on a host that provides a persistent disk or volume, and set `DATA_DIR` to its mount path. On Vercel, the app uses `/tmp/ajaia-docs/store.json` so routes can write to a writable directory. Vercel's `/tmp` storage is ephemeral and isolated to an instance, so data may reset and is not shared reliably across serverless instances.
 
 ### Docker / persistent server
 
