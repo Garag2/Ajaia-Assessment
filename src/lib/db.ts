@@ -1,13 +1,12 @@
 import { neon, Pool, neonConfig } from "@neondatabase/serverless";
 import ws from "ws";
 
-const databaseUrl =
-  process.env.DATABASE_URL ??
-  process.env.POSTGRES_URL ??
-  process.env.POSTGRES_PRISMA_URL;
+import { getDatabaseConnectionString } from "./database-config";
+
+const databaseUrl = getDatabaseConnectionString();
 
 if (!databaseUrl) {
-  throw new Error("DATABASE_URL is not configured");
+  throw new Error("A Postgres connection URL is not configured");
 }
 
 neonConfig.webSocketConstructor = ws;

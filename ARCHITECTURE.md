@@ -110,7 +110,7 @@ The editor flushes any pending autosave before navigating to the export URL, so 
 
 ## Persistence choice and tradeoff
 
-Local and Docker use one JSON file at `data/store.json` by default (or `DATA_DIR/store.json` when configured). Atomic rename and an in-process queue serialize writes for a single instance. Vercel uses shared Postgres when `DATABASE_URL` is configured. `init-db.ts` creates separate `ajaia_users`, `ajaia_documents`, and `ajaia_shares` tables and inserts demo seed data when the tables are empty. Reads reload current rows; each mutation takes a Postgres advisory transaction lock, reloads the tables, applies existing access and validation methods, then writes the resulting rows in the same transaction. Create, edit, import, and share operations therefore work across separate serverless functions.
+Local and Docker use one JSON file at `data/store.json` by default (or `DATA_DIR/store.json` when configured). Atomic rename and an in-process queue serialize writes for a single instance. Vercel uses shared Postgres when a standard or provider-prefixed Postgres URL is configured. `init-db.ts` creates separate `ajaia_users`, `ajaia_documents`, and `ajaia_shares` tables and inserts demo seed data when the tables are empty. Reads reload current rows; each mutation takes a Postgres advisory transaction lock, reloads the tables, applies existing access and validation methods, then writes the resulting rows in the same transaction. Create, edit, import, and share operations therefore work across separate serverless functions.
 
 ## Validation and error handling
 

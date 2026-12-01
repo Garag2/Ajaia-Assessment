@@ -70,7 +70,7 @@ Local development needs no configuration: the store location defaults to `./data
 DATA_DIR=/tmp/ajaia-docs npm run dev
 ```
 
-On Vercel, connect Neon Postgres and make sure `DATABASE_URL` is set in the deployment environment. The app creates the `ajaia_users`, `ajaia_documents`, and `ajaia_shares` tables and seeds demo data on first request. To use the same Neon database locally, put `DATABASE_URL=...` in `.env.local`; `.env*` is already ignored by Git. Without it, local and Docker continue using JSON. For Docker, mount persistent storage and set `DATA_DIR` to its mount path.
+On Vercel, connect Neon Postgres and make sure a connection URL is available in Production. The app accepts standard names and the Neon integration’s `AJA_ASSES_`-prefixed URL variables. The app creates the `ajaia_users`, `ajaia_documents`, and `ajaia_shares` tables and seeds demo data on first request. To use the same Neon database locally, put `DATABASE_URL=...` in `.env.local`; `.env*` is already ignored by Git. Without it, local and Docker continue using JSON. For Docker, mount persistent storage and set `DATA_DIR` to its mount path.
 
 
 
@@ -105,7 +105,7 @@ The suite focuses on the parts most likely to break and most important to the pr
 
 ## Data and persistence
 
-Local and Docker use `data/store.json` by default (override with `DATA_DIR`). Writes use a temporary file and atomic rename; mutations are serialized in-process. Vercel uses Neon/Postgres when `DATABASE_URL` is present. Users, documents, and shares are stored in separate tables. Reads reload current rows from Postgres; mutations rewrite the small workspace inside a transaction guarded by an advisory lock so separate functions see document edits, imports, and sharing changes. The automated suite covers the local JSON adapter; a live Postgres check needs a configured `DATABASE_URL`.
+Local and Docker use `data/store.json` by default (override with `DATA_DIR`). Writes use a temporary file and atomic rename; mutations are serialized in-process. Vercel uses Neon/Postgres when a standard or provider-prefixed connection URL is present. Users, documents, and shares are stored in separate tables. Reads reload current rows from Postgres; mutations rewrite the small workspace inside a transaction guarded by an advisory lock so separate functions see document edits, imports, and sharing changes. The automated suite covers the local JSON adapter; a live Postgres check needs a configured `DATABASE_URL`.
 
 ## Sharing model
 
@@ -130,7 +130,7 @@ Supported formats: **`.txt`, `.md`, and `.docx`**, up to **2 MB**.
 
 ### Deployment with persistent storage
 
-Vercel uses shared Postgres for serverless functions. In the Vercel project, install Neon Postgres from the Marketplace, connect it to the project, and ensure `DATABASE_URL` is available in Production. The app creates the `ajaia_users`, `ajaia_documents`, and `ajaia_shares` tables and seeds demo data automatically. Redeploy after connecting the database. For local Neon use, add `DATABASE_URL` to `.env.local`; Git already ignores `.env.local`. Local and Docker can also continue using JSON file storage.
+Vercel uses shared Postgres for serverless functions. In the Vercel project, install Neon Postgres from the Marketplace, connect it to the project, and ensure the Neon connection URL (including prefixed integration variables) is available in Production. The app creates the `ajaia_users`, `ajaia_documents`, and `ajaia_shares` tables and seeds demo data automatically. Redeploy after connecting the database. For local Neon use, add `DATABASE_URL` to `.env.local`; Git already ignores `.env.local`. Local and Docker can also continue using JSON file storage.
 
 ### Docker / persistent server
 
@@ -169,6 +169,7 @@ src/
     ...                     dashboard cards, header, buttons, icons
   lib/
     store.ts                JSON store, backend selection, access rules
+    database-config.ts     standard and prefixed Neon URL detection
     db.ts                   Neon connection
     init-db.ts              create user/document/share tables and seed demo data
     postgres-store.ts       shared Postgres backend

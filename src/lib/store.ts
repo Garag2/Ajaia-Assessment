@@ -6,6 +6,7 @@ import sanitizeHtml from "sanitize-html";
 
 import { excerptFromHtml } from "./format";
 import { buildSeedData } from "./seed";
+import { getDatabaseConnectionString } from "./database-config";
 import type {
   AccessRole,
   Collaborator,
@@ -494,17 +495,14 @@ type StoreGlobal = typeof globalThis & {
 };
 
 export async function getStore(): Promise<JsonStore> {
-  const connectionString =
-    process.env.DATABASE_URL ??
-    process.env.POSTGRES_URL ??
-    process.env.POSTGRES_PRISMA_URL;
+  const connectionString = getDatabaseConnectionString();
   if (connectionString) {
     const { PostgresStore } = await import("./postgres-store");
     return new PostgresStore().init();
   }
   if (process.env.VERCEL) {
     throw new StoreError(
-      "Shared Postgres storage is required on Vercel. Connect a Postgres database and set DATABASE_URL, then redeploy.",
+      "Shared Postgres storage is required on Vercel. Connect Postgres and ensure its connection URL is available to Production, then redeploy.",
       500,
     );
   }

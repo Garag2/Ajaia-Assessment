@@ -19,7 +19,7 @@
 https://ajaia-assessment-rho.vercel.app
 ```
 
-Vercel uses shared Postgres when `DATABASE_URL` is configured. Connect Neon to the Vercel project and redeploy. The app creates the users, documents, and shares tables and seeds demo data automatically. Local/Docker uses JSON storage; Docker mounts `/data`.
+Vercel uses shared Postgres when the Neon connection URL is configured. Connect Neon to the Vercel project and redeploy. The app creates the users, documents, and shares tables and seeds demo data automatically. Local/Docker uses JSON storage; Docker mounts `/data`.
 
 ## Walkthrough video URL
 
@@ -66,7 +66,7 @@ No password is required. Pick an account on the login screen.
 | Change sharing | Done | Re-share updates the role; the dialog can remove access. |
 | Validation and error handling | Done | Server-side validation, structured API errors, inline UI errors. |
 | Automated tests | Done | Access control, JSON persistence, sanitization, import, and export. |
-| Live deployment | Pending setup | Vercel URL is listed. Connect Neon Postgres with `DATABASE_URL`, redeploy, then verify create/edit/import/share across accounts. |
+| Live deployment | Pending setup | Vercel URL is listed. Connect Neon Postgres, ensure the URL is available to Production, and redeploy, then verify create/edit/import/share across accounts. |
 | Walkthrough video | Done | Loom walkthrough link is in `VIDEO_URL.txt`. |
 
 ## Verification performed

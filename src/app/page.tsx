@@ -4,6 +4,7 @@ import { FileIcon, UsersIcon } from "@/components/icons";
 import { ImportFileButton } from "@/components/import-file-button";
 import { NewDocumentButton } from "@/components/new-document-button";
 import { requireUser } from "@/lib/auth";
+import { getDatabaseConnectionString } from "@/lib/database-config";
 import { getStore } from "@/lib/store";
 import type { DocumentSummary } from "@/lib/types";
 
@@ -115,7 +116,7 @@ export default async function DashboardPage() {
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-5 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <span>Ajaia Docs · assessment build</span>
           <span>
-            Persistence: {process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL ? "shared Postgres" : "local JSON file"} · Auth: seeded demo accounts
+            Persistence: {getDatabaseConnectionString() ? "shared Postgres" : "local JSON file"} · Auth: seeded demo accounts
           </span>
         </div>
       </footer>
